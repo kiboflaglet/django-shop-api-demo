@@ -19,6 +19,7 @@ class Product(models.Model):
     stock = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     tags = models.ManyToManyField("Tag", blank=True, related_name="products")
+    image_key = models.CharField(max_length=200, blank=True)  # the address only, not the file
 
     class Meta:
         ordering = ["name"]

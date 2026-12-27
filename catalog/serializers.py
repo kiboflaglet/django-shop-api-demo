@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from .models import Category, Product
+from .storage import image_url
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -11,10 +12,14 @@ class CategorySerializer(serializers.ModelSerializer):
 
 class ProductSerializer(serializers.ModelSerializer):
     category_name = serializers.CharField(source="category.name", read_only=True)
+    image_url = serializers.SerializerMethodField()
 
     class Meta:
         model = Product
-        fields = ["id", "name", "price", "stock", "category", "category_name"]
+        fields = ["id", "name", "price", "stock", "category", "category_name", "image_url"]
+
+    def get_image_url(self, product) -> str | None:
+        return image_url(product.image_key)
 
     def validate_price(self, value):
         if value <= 0:

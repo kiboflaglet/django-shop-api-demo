@@ -3,3 +3,8 @@ djangorestframework==3.18.3
 django-filter==26.2
 drf-spectacular==0.30.0
 django-cors-headers==4.9.0
+djangorestframework-simplejwt
+django-allauth[socialaccount,mfa]
+Pillow
+boto3
+moto[server]
