@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="az">
+  <head><meta charset="utf-8"><title>Kataloq</title></head>
+  <body>
+    <h1>Kataloq</h1>
+    <ul>
+      {% for product in products %}
+        <li>{{ product.name }}: {{ product.price }} AZN</li>
+      {% empty %}
+        <li>Məhsul yoxdur</li>
+      {% endfor %}
+    </ul>
+  </body>
+</html>
