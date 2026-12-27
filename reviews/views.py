@@ -1,4 +1,3 @@
-from django.db.models import Avg, Count
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
@@ -7,6 +6,7 @@ from rest_framework.views import APIView
 from catalog.models import Product
 from catalog.serializers import ProductSerializer
 
+from .cache import rating
 from .models import Review, WishlistItem
 from .serializers import ReviewSerializer
 
@@ -42,7 +42,7 @@ class ReviewDetail(generics.DestroyAPIView):
 class Rating(APIView):
     def get(self, request, pk):
         get_object_or_404(Product, pk=pk)
-        return Response(Review.objects.filter(product_id=pk).aggregate(average=Avg("rating"), count=Count("id")))
+        return Response(rating(pk))
 
 
 class Related(generics.ListAPIView):
