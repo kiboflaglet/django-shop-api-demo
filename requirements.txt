@@ -9,3 +9,11 @@ Pillow
 boto3
 moto[server]
 requests
+channels
+channels-redis
+daphne
+anthropic
+celery
+redis
+pytest-django
+gunicorn

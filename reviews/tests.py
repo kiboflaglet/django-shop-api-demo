@@ -1,4 +1,5 @@
 from django.contrib.auth.models import User
+from django.core.cache import cache
 from rest_framework.test import APITestCase
 
 from catalog.models import Category, Product
@@ -6,6 +7,7 @@ from catalog.models import Category, Product
 
 class ReviewTests(APITestCase):
     def setUp(self):
+        cache.clear()
         fruit = Category.objects.create(name="Meyvə")
         self.apple = Product.objects.create(category=fruit, name="Alma", price=2, stock=5)
         Product.objects.create(category=fruit, name="Nar", price=5, stock=3)

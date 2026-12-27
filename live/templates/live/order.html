@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sifariş #{{ order.pk }}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 420px; padding: 16px; }
+    #log { list-style: none; padding: 10px; border: 1px solid #ddd; border-radius: 10px; min-height: 90px; }
+    form { display: flex; gap: 8px; } input { flex: 1; padding: 8px; }
+  </style>
+</head>
+<body>
+  <h2>Sifariş #{{ order.pk }}</h2>
+  <p>Status: <strong id="status">{{ order.get_status_display }}</strong></p>
+  <ul id="log"></ul>
+  <form id="form"><input id="text" placeholder="Mesaj yaz..." maxlength="500" autocomplete="off"><button>Göndər</button></form>
+  <script>
+    const scheme = location.protocol === "https:" ? "wss" : "ws";
+    const socket = new WebSocket(`${scheme}://${location.host}/ws/orders/{{ order.pk }}/`);
+    socket.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      if (data.kind === "status") document.querySelector("#status").textContent = data.status;
+      if (data.kind === "chat") {
+        const item = document.createElement("li");
+        item.textContent = `${data.user}: ${data.text}`;   // never innerHTML
+        document.querySelector("#log").append(item);
+      }
+    };
+    document.querySelector("#form").onsubmit = (event) => {
+      event.preventDefault();
+      const input = document.querySelector("#text");
+      socket.send(JSON.stringify({ text: input.value }));
+      input.value = "";
+    };
+  </script>
+</body>
+</html>

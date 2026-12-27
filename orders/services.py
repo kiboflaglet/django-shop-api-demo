@@ -4,7 +4,7 @@ from rest_framework.exceptions import ValidationError
 from catalog.models import Product
 
 from .models import Order, OrderItem
-from .notify import order_created
+from .tasks import send_order_messages
 
 
 @transaction.atomic
@@ -30,7 +30,8 @@ def create_order(user, address, lines):
     order.total = total
     order.save(update_fields=["total"])
     # Tell people only after the order is really saved.
-    transaction.on_commit(lambda: order_created(order))
+    # robust: a stopped broker must not turn a saved order into an error page.
+    transaction.on_commit(lambda: send_order_messages.delay(order.pk), robust=True)
     return order
 
 
