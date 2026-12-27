@@ -1,6 +1,8 @@
 from django.db.models import ProtectedError
-from rest_framework import permissions, status, viewsets
+from rest_framework import status, viewsets
 from rest_framework.response import Response
+
+from accounts.permissions import IsAdminOrReadOnly
 
 from .filters import ProductFilter
 from .models import Category, Product
@@ -10,7 +12,7 @@ from .serializers import CategorySerializer, ProductSerializer
 class CategoryViewSet(viewsets.ModelViewSet):
     queryset = Category.objects.order_by("name")
     serializer_class = CategorySerializer
-    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+    permission_classes = [IsAdminOrReadOnly]
 
     def destroy(self, request, *args, **kwargs):
         try:
@@ -25,4 +27,4 @@ class ProductViewSet(viewsets.ModelViewSet):
     filterset_class = ProductFilter
     search_fields = ["name", "tags__name"]
     ordering_fields = ["price", "name", "created_at"]
-    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+    permission_classes = [IsAdminOrReadOnly]

@@ -43,3 +43,21 @@ button {
 .error {
   color: #b00020;
 }
+header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  padding: 14px;
+  background: white;
+  border-bottom: 1px solid #e4e0d8;
+}
+form {
+  display: grid;
+  gap: 14px;
+  max-width: 340px;
+}
+label {
+  display: grid;
+  gap: 6px;
+}

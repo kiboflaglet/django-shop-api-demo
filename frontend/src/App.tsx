@@ -1,66 +1,42 @@
-import { useEffect, useState } from "react";
-import { api, type Page, type Product } from "./api";
+import { BrowserRouter, Link, Route, Routes } from "react-router";
+import { useAuth } from "./auth";
+import Login from "./Login";
+import ProtectedRoute from "./ProtectedRoute";
+import Shop from "./Shop";
+
+function Profile() {
+  const { user } = useAuth();
+  return (
+    <>
+      <h1>Salam, {user?.username}</h1>
+      <p>Rolunuz: {user?.role === "admin" ? "admin" : "müştəri"}</p>
+    </>
+  );
+}
 
 export default function App() {
-  const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
-  const [data, setData] = useState<Page<Product> | null>(null);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    const controller = new AbortController();
-    api
-      .get<Page<Product>>("/products/", { params: { search, page }, signal: controller.signal })
-      .then((response) => {
-        setData(response.data);
-        setError("");
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setError("Məhsulları yükləmək olmadı.");
-      });
-    return () => controller.abort();
-  }, [search, page]);
+  const { user, logout } = useAuth();
 
   return (
-    <main>
-      <h1>Meyvə mağazası</h1>
-      <input
-        aria-label="Axtarış"
-        placeholder="Axtar..."
-        value={search}
-        onChange={(event) => {
-          setSearch(event.target.value);
-          setPage(1);
-        }}
-      />
-
-      {error && <p className="error">{error}</p>}
-      {!error && !data && <p>Yüklənir...</p>}
-      {data && data.count === 0 && <p>Heç nə tapılmadı.</p>}
-
-      {data && (
-        <>
-          <ul>
-            {data.results.map((product) => (
-              <li key={product.id}>
-                <small>{product.category_name}</small>
-                <strong>{product.name}</strong>
-                <span>{product.price} AZN</span>
-                <span>{product.stock > 0 ? `Stokda: ${product.stock}` : "Bitib"}</span>
-              </li>
-            ))}
-          </ul>
-          <nav>
-            <button disabled={!data.previous} onClick={() => setPage(page - 1)}>
-              Əvvəlki
-            </button>
-            <span>Səhifə {page}</span>
-            <button disabled={!data.next} onClick={() => setPage(page + 1)}>
-              Növbəti
-            </button>
-          </nav>
-        </>
-      )}
-    </main>
+    <BrowserRouter>
+      <header>
+        <Link to="/">Mağaza</Link>
+        <Link to="/profile">Profil</Link>
+        <Link to="/admin">Admin</Link>
+        {user ? <button onClick={logout}>Çıxış</button> : <Link to="/login">Daxil ol</Link>}
+      </header>
+      <main>
+        <Routes>
+          <Route path="/" element={<Shop />} />
+          <Route path="/login" element={<Login />} />
+          <Route element={<ProtectedRoute />}>
+            <Route path="/profile" element={<Profile />} />
+          </Route>
+          <Route element={<ProtectedRoute role="admin" />}>
+            <Route path="/admin" element={<h1>Admin paneli</h1>} />
+          </Route>
+        </Routes>
+      </main>
+    </BrowserRouter>
   );
 }
