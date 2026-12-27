@@ -1,4 +1,5 @@
 from django.contrib.auth.models import User
+from django.core import mail
 from rest_framework.test import APITestCase
 
 from catalog.models import Category
@@ -40,3 +41,16 @@ class AuthTests(APITestCase):
         refresh = self.login("aysel")["refresh"]
         self.assertEqual(self.client.post("/api/auth/logout/", {"refresh": refresh}).status_code, 200)
         self.assertEqual(self.client.post("/api/auth/refresh/", {"refresh": refresh}).status_code, 401)
+
+
+class AllauthTests(APITestCase):
+    def test_signup_sends_a_confirmation_email(self):
+        data = {"email": "leyla@example.com", "username": "leyla", "password1": PASSWORD, "password2": PASSWORD}
+        response = self.client.post("/accounts/signup/", data)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(mail.outbox[0].to, ["leyla@example.com"])
+
+    def test_password_reset_email(self):
+        User.objects.create_user("aysel", "aysel@example.com", PASSWORD)
+        self.client.post("/accounts/password/reset/", {"email": "aysel@example.com"})
+        self.assertIn("/accounts/password/reset/key/", mail.outbox[0].body)
