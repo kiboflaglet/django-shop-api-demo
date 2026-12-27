@@ -1,11 +1,18 @@
 from rest_framework import generics, permissions
+from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .serializers import MeSerializer, RegisterSerializer
+from .throttles import LoginThrottle
 
 
 class RegisterView(generics.CreateAPIView):
     serializer_class = RegisterSerializer
     permission_classes = [permissions.AllowAny]
+    throttle_classes = [LoginThrottle]
+
+
+class LoginView(TokenObtainPairView):
+    throttle_classes = [LoginThrottle]
 
 
 class MeView(generics.RetrieveAPIView):

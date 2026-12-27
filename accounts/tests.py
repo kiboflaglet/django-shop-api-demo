@@ -1,5 +1,6 @@
 from django.contrib.auth.models import User
 from django.core import mail
+from django.core.cache import cache
 from rest_framework.test import APITestCase
 
 from catalog.models import Category
@@ -8,6 +9,9 @@ PASSWORD = "Qara-Pisik-2026"
 
 
 class AuthTests(APITestCase):
+    def setUp(self):
+        cache.clear()  # throttle counters live in the cache
+
     def login(self, username):
         data = self.client.post("/api/auth/login/", {"username": username, "password": PASSWORD}).data
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {data['access']}")
@@ -41,6 +45,10 @@ class AuthTests(APITestCase):
         refresh = self.login("aysel")["refresh"]
         self.assertEqual(self.client.post("/api/auth/logout/", {"refresh": refresh}).status_code, 200)
         self.assertEqual(self.client.post("/api/auth/refresh/", {"refresh": refresh}).status_code, 401)
+
+    def test_login_is_limited(self):
+        codes = [self.client.post("/api/auth/login/", {"username": "x", "password": "y"}).status_code for _ in range(6)]
+        self.assertEqual(codes, [401] * 5 + [429])
 
 
 class AllauthTests(APITestCase):
