@@ -19,3 +19,6 @@ export type Page<T> = {
   previous: string | null;
   results: T[];
 };
+
+export type Review = { id: number; user: string; rating: number; text: string };
+export type Order = { id: number; status_name: string; total: string; items: { name: string; quantity: number }[] };
