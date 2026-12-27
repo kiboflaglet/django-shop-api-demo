@@ -16,3 +16,4 @@ anthropic
 celery
 redis
 pytest-django
+gunicorn

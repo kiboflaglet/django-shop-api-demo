@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: npm ci
+        working-directory: frontend
+      - run: npm test
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: npm run e2e
+        working-directory: frontend
+
+  docker:
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    env:
+      SECRET_KEY: ci-only-not-a-real-secret-key-for-the-pipeline
+      MYSQL_PASSWORD: ci-only-password
+      SECURE_SSL_REDIRECT: "0"    # no certificate inside the pipeline
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker compose up -d --build
+      - name: Wait for the shop to answer through Nginx
+        run: curl --retry 40 --retry-delay 3 --retry-all-errors --fail http://localhost/api/products/
+      - run: docker compose exec -T web python manage.py seed
+      - run: curl --fail "http://localhost/api/products/?search=nar"
+      - run: curl --fail -I http://localhost/static/admin/css/base.css
+      - name: Back up the database
+        run: sh deploy/backup.sh
+      - run: docker compose ps
+      - if: failure()
+        run: docker compose logs --tail 100

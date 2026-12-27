@@ -4,3 +4,5 @@ __pycache__/
 db.sqlite3
 .env
 e2e.sqlite3
+staticfiles/
+backups/

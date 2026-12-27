@@ -33,7 +33,7 @@ DEBUG = os.environ.get("DEBUG", "1") == "1"
 ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 
 if not DEBUG:
-    SECURE_SSL_REDIRECT = True
+    SECURE_SSL_REDIRECT = os.environ.get("SECURE_SSL_REDIRECT", "1") == "1"
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
@@ -121,6 +121,18 @@ DATABASES = {
 }
 
 
+# Docker and the server use MySQL; a laptop without it uses the SQLite file above.
+if os.environ.get("MYSQL_HOST"):
+    DATABASES["default"] = {
+        "ENGINE": "django.db.backends.mysql",
+        "HOST": os.environ["MYSQL_HOST"],
+        "NAME": os.environ.get("MYSQL_DATABASE", "shop"),
+        "USER": os.environ.get("MYSQL_USER", "shop"),
+        "PASSWORD": os.environ["MYSQL_PASSWORD"],
+        "OPTIONS": {"charset": "utf8mb4"},
+    }
+
+
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
 
@@ -156,6 +168,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 
 # Email
