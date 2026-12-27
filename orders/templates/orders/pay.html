@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test ödəniş</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #eef1f6; margin: 0; padding: 24px; }
+    main { max-width: 360px; margin: 0 auto; background: white; border-radius: 14px; padding: 24px; }
+    .test { background: #fff4e2; border-radius: 8px; padding: 8px 12px; font-size: 14px; }
+    button { width: 100%; padding: 12px; font-size: 16px; border: 0; border-radius: 10px; background: #2457d6; color: white; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="test">TEST rejimi: həqiqi pul və kart yoxdur</p>
+    <h1>Sifariş #{{ order.pk }}</h1>
+    <p>Məbləğ: <strong>{{ order.total }} AZN</strong></p>
+    {% if order.status == "new" %}
+      <form method="post">{% csrf_token %}<button>Ödə</button></form>
+    {% else %}
+      <p>Status: <strong>{{ order.get_status_display }}</strong></p>
+    {% endif %}
+  </main>
+</body>
+</html>

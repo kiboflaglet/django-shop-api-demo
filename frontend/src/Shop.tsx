@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import { api, type Page, type Product } from "./api";
 
 export default function Shop() {
@@ -44,7 +45,7 @@ export default function Shop() {
             {data.results.map((product) => (
               <li key={product.id}>
                 <small>{product.category_name}</small>
-                <strong>{product.name}</strong>
+                <strong><Link to={`/product/${product.id}`}>{product.name}</Link></strong>
                 <span>{product.price} AZN</span>
                 <span>{product.stock > 0 ? `Stokda: ${product.stock}` : "Bitib"}</span>
               </li>

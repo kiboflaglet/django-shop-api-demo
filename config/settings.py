@@ -56,6 +56,8 @@ INSTALLED_APPS = [
     'corsheaders',
     'rest_framework_simplejwt.token_blacklist',
     'accounts',
+    'reviews',
+    'orders',
     'allauth',
     'allauth.account',
     'allauth.socialaccount',

@@ -8,3 +8,4 @@ django-allauth[socialaccount,mfa]
 Pillow
 boto3
 moto[server]
+requests
